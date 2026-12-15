@@ -1,0 +1,66 @@
+# {{ mod_name }}
+{% if description %}
+{{ description }}
+{% endif %}
+Built on [MystiCore](https://github.com/Mystievous/MystiCore-MultiLoader): the same code runs on Fabric, NeoForge and
+Paper. MystiCore must be installed on the server alongside this mod or plugin.
+
+## Project Structure
+
+| Module             | Purpose |
+|--------------------|---------|
+| `common`           | Platform-independent code, using just the MystiCore API. Plain Java with no access to specific Minecraft or loader code. |
+{%- if use_vanilla %}
+| `minecraft-common` | Vanilla Minecraft code shared by Fabric and NeoForge, compiled with Parchment mappings. Holds the access transformer and access widener, which must be kept in sync. |
+{%- endif %}
+| `fabric`           | The Fabric entrypoint. |
+| `neoforge`         | The NeoForge entrypoint. |
+| `paper`            | The Paper entrypoint. |
+
+Most code belongs in `common`. Each entrypoint calls `{{ class_name }}Common.init()`, which registers commands with
+MystiCore's `CommandRegistry`.
+
+## Development Setup
+
+### Requirements
+
+- Java 21
+- MystiCore published to your local Maven repository. In the MystiCore repo, run `./gradlew publishToMavenLocal`. Run
+  it again whenever MystiCore changes.
+
+### Building
+
+```
+./gradlew build
+```
+
+Each platform's jar is written to that module's `build/libs` folder. MystiCore is not bundled: install it separately.
+
+### Running
+
+The dev runs load MystiCore automatically.
+
+| Platform | Command                                                            |
+|----------|--------------------------------------------------------------------|
+| Fabric   | `./gradlew :fabric:runServer` or `./gradlew :fabric:runClient`     |
+| NeoForge | `./gradlew :neoforge:runServer` or `./gradlew :neoforge:runClient` |
+| Paper    | `./gradlew :paper:runServer`                                       |
+
+## Updating From the Template
+
+This project was generated with [Copier](https://copier.readthedocs.io) from the MystiCore template. The template's
+answers are stored in `.copier-answers.yml`; do not edit that file by hand.
+
+The template has one branch per Minecraft version. Commit or stash your changes first, then run:
+
+```
+# Pick up template changes for the same Minecraft version
+copier update --vcs-ref 1.21.11
+
+# Move to another Minecraft version
+copier update --vcs-ref <new-version>
+```
+
+Copier merges the template's changes into your files. Where a change conflicts with your own edits, it leaves inline
+conflict markers to resolve. Version numbers in `gradle.properties` come from the template, so update them with
+`copier update` rather than by hand.

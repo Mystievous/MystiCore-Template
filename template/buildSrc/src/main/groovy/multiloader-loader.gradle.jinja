@@ -1,0 +1,59 @@
+plugins {
+    id 'multiloader-common'
+}
+{% if use_vanilla %}
+configurations {
+    mcCommonJava {
+        canBeResolved = true
+    }
+    mcCommonResources {
+        canBeResolved = true
+    }
+}
+{% endif %}
+dependencies {
+    // Pure Java common as normal JAR dependency
+    implementation project(':common')
+    // MystiCore API, provided at runtime by the MystiCore mod/plugin
+    compileOnly "com.starseekstudios.mysticore:mysticore-common-${minecraft_version}:${mysticore_version}"
+{%- if use_vanilla %}
+    // Both are published as loader-independent ('common') variants
+    def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+    compileOnly("com.starseekstudios.mysticore:mysticore-minecraft-common-${minecraft_version}:${mysticore_version}") {
+        attributes {
+            attribute(loaderAttribute, 'common')
+        }
+    }
+
+    // Minecraft-common via source inclusion (for mapping compatibility)
+    compileOnly(project(':minecraft-common')) {
+        capabilities {
+            requireCapability "$group:$mod_id"
+        }
+        attributes {
+            attribute(loaderAttribute, 'common')
+        }
+    }
+    mcCommonJava project(path: ':minecraft-common', configuration: 'mcCommonJava')
+    mcCommonResources project(path: ':minecraft-common', configuration: 'mcCommonResources')
+{%- endif %}
+}
+{%- if use_vanilla %}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.mcCommonJava)
+    source(configurations.mcCommonJava)
+}
+
+processResources {
+    dependsOn(configurations.mcCommonResources)
+    from(configurations.mcCommonResources)
+}
+
+tasks.named('sourcesJar', Jar) {
+    dependsOn(configurations.mcCommonJava)
+    from(configurations.mcCommonJava)
+    dependsOn(configurations.mcCommonResources)
+    from(configurations.mcCommonResources)
+}
+{%- endif %}

@@ -1,0 +1,4 @@
+accessWidener v2 named
+
+# Fabric access widener. Keep in sync with the NeoForge access transformer (META-INF/accesstransformer.cfg).
+# See https://wiki.fabricmc.net/tutorial:accesswideners

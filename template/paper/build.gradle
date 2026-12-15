@@ -1,0 +1,44 @@
+plugins {
+    id 'multiloader-common'
+    id 'com.gradleup.shadow'
+    id 'xyz.jpenilla.run-paper'
+}
+
+repositories {
+    maven {
+        name = 'papermc'
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+}
+
+configurations {
+    // The MystiCore plugin jar, loaded into the dev server by runServer
+    mysticorePlugin {
+        canBeResolved = true
+        canBeConsumed = false
+        transitive = false
+    }
+}
+
+dependencies {
+    implementation project(':common')
+    compileOnly "io.papermc.paper:paper-api:${paper_version}"
+    // MystiCore API, provided at runtime by the MystiCore plugin
+    compileOnly "com.starseekstudios.mysticore:mysticore-common-${minecraft_version}:${mysticore_version}"
+
+    mysticorePlugin "com.starseekstudios.mysticore:mysticore-paper-${minecraft_version}:${mysticore_version}"
+}
+
+shadowJar {
+    configurations = [project.configurations.runtimeClasspath]
+    archiveClassifier.set('')
+}
+
+tasks.named('build') {
+    dependsOn(tasks.named('shadowJar'))
+}
+
+tasks.named('runServer') {
+    minecraftVersion(minecraft_version)
+    pluginJars.from(configurations.mysticorePlugin)
+}

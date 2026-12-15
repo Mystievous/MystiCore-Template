@@ -1,0 +1,64 @@
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev'
+}
+
+// Vanilla Minecraft code shared by Fabric and NeoForge. Its sources are compiled into each loader's jar.
+neoForge {
+    neoFormVersion = neo_form_version
+    def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+}
+
+dependencies {
+    implementation project(':common')
+    compileOnly "com.starseekstudios.mysticore:mysticore-common-${minecraft_version}:${mysticore_version}"
+    compileOnly "com.starseekstudios.mysticore:mysticore-minecraft-common-${minecraft_version}:${mysticore_version}"
+    compileOnly "net.kyori:adventure-api:${adventure_version}"
+}
+
+configurations {
+    mcCommonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    mcCommonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    mcCommonJava sourceSets.main.java.sourceDirectories.singleFile
+    sourceSets.main.resources.sourceDirectories.each { dir ->
+        mcCommonResources dir
+    }
+}
+
+// Declare the mod_id capability so loader modules can requireCapability on it
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
+    configurations."$variant".outgoing {
+        capability("$group:$mod_id:$version")
+    }
+}
+
+// Loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
+    configurations.named("$variant") {
+        attributes { attribute(loaderAttribute, 'common') }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
+        configurations.named("$variant") {
+            attributes { attribute(loaderAttribute, 'common') }
+        }
+    }
+}

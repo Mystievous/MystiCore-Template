@@ -1,0 +1,15 @@
+package {{ group }};
+
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+
+@Mod(Constants.MOD_ID)
+public class {{ class_name }}NeoForge {
+
+    public {{ class_name }}NeoForge(IEventBus eventBus) {
+        {{ class_name }}Common.init();
+{%- if use_vanilla %}
+        {{ class_name }}Minecraft.init();
+{%- endif %}
+    }
+}

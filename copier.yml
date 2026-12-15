@@ -1,0 +1,67 @@
+_min_copier_version: "9.0.0"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+
+_message_after_copy: |
+  Project "{{ mod_name }}" created.
+
+  Next steps:
+    1. Publish MystiCore to your local Maven repository. In the MystiCore repo run:
+         ./gradlew publishToMavenLocal
+    2. In this project, create a git repository and commit, so `copier update` can work later:
+         git init && git add -A && git commit -m "Generate from MystiCore template"
+    3. Build:
+         ./gradlew build
+
+mod_name:
+  type: str
+  help: Display name of the project (i.e. "Tower Challenge")
+  validator: "{% if not mod_name %}A name is required.{% endif %}"
+
+mod_id:
+  type: str
+  help: Mod ID. Lowercase letters, digits and underscores only.
+  default: "{{ mod_name | lower | replace(' ', '_') | replace('-', '_') }}"
+  validator: >-
+    {% if not mod_id or mod_id != mod_id | lower or ' ' in mod_id or '-' in mod_id or '.' in mod_id %}
+    Use lowercase letters, digits and underscores only.
+    {% endif %}
+
+class_name:
+  type: str
+  help: Prefix for the generated class names (for example TowerChallenge gives TowerChallengeCommon, TowerChallengeFabric, ...)
+  default: "{% for word in mod_name.replace('-', ' ').replace('_', ' ').split() %}{{ word[0] | upper }}{{ word[1:] }}{% endfor %}"
+  validator: "{% if not class_name or ' ' in class_name %}Use a single word with no spaces.{% endif %}"
+
+group:
+  type: str
+  help: Maven group, also used as the Java package
+  default: "com.starseekstudios.{{ mod_id }}"
+
+mod_author:
+  type: str
+  help: Author
+  default: Mystievous
+
+description:
+  type: str
+  help: Short description
+  default: ""
+
+license:
+  type: str
+  help: License identifier, shown in the mod metadata
+  default: MIT
+
+use_vanilla:
+  type: bool
+  help: >-
+    Include a minecraft-common module for code that uses vanilla Minecraft directly (Fabric and NeoForge only),
+    with Parchment mappings, an access transformer and an access widener?
+  default: false
+
+# Computed, never asked or stored
+package_path:
+  type: str
+  default: "{{ group | replace('.', '/') }}"
+  when: false

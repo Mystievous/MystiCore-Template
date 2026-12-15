@@ -1,0 +1,14 @@
+package {{ group }};
+
+import net.fabricmc.api.ModInitializer;
+
+public class {{ class_name }}Fabric implements ModInitializer {
+
+    @Override
+    public void onInitialize() {
+        {{ class_name }}Common.init();
+{%- if use_vanilla %}
+        {{ class_name }}Minecraft.init();
+{%- endif %}
+    }
+}

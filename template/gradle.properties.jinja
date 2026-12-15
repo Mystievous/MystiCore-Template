@@ -1,0 +1,51 @@
+# Important Notes:
+# Every field you add must be added to buildSrc/src/main/groovy/multiloader-common.gradle expandProps map.
+# Version numbers below are owned by the template: update them with `copier update` instead of by hand,
+# so that later template updates merge cleanly.
+
+# Project
+version=0.1.0
+group={{ group }}
+java_version=21
+
+# Common
+minecraft_version=1.21.11
+mod_name={{ mod_name }}
+mod_author={{ mod_author }}
+mod_id={{ mod_id }}
+license={{ license }}
+credits=
+description={{ description }}
+minecraft_version_range=[1.21.11, 1.22)
+{%- if use_vanilla %}
+## This is the version of minecraft that the 'minecraft-common' project uses, you can find a list of all versions here
+## https://projects.neoforged.net/neoforged/neoform
+neo_form_version=1.21.11-20251209.172050
+{%- endif %}
+# The version of ParchmentMC that is used, see https://parchmentmc.org/docs/getting-started#choose-a-version for new versions
+parchment_minecraft=1.21.10
+parchment_version=2025.10.12
+
+# MystiCore, resolved from mavenLocal (run `./gradlew publishToMavenLocal` in the MystiCore repo)
+mysticore_version=1.0.0
+
+# Fabric, see https://fabricmc.net/develop/ for new versions
+fabric_version=0.139.5+1.21.11
+fabric_loader_version=0.18.2
+
+# NeoForge, see https://projects.neoforged.net/neoforged/neoforge for new versions
+neoforge_version=21.11.3-beta
+neoforge_loader_version_range=[4,)
+
+# Paper, see https://docs.papermc.io/paper/dev/project-setup/
+paper_version=1.21.11-R0.1-SNAPSHOT
+
+# Adventure, see https://docs.advntr.dev/ for new versions
+adventure_version=4.25.0
+
+# Brigadier
+brigadier_version=1.3.10
+
+# Gradle
+org.gradle.jvmargs=-Xmx8G
+org.gradle.daemon=false

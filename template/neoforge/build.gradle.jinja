@@ -1,0 +1,78 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    version = neoforge_version
+{%- if use_vanilla %}
+    // Automatically enable neoforge AccessTransformers if the file exists
+    def at = project(':minecraft-common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+{%- endif %}
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    runs {
+        configureEach {
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet project(':common').sourceSets.main
+        }
+    }
+}
+
+// Dependencies for dev runs only, not published or bundled
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // common is not nested with jarJar: it shares packages with this module, and NeoForge cannot load a package
+    // split across two jars. Its classes are compiled into the mod jar instead (see jar below).
+
+    // MystiCore in dev runs only. Players install MystiCore separately.
+    // Not transitive: MystiCore's jar already contains its common classes and nests its libraries, and its
+    // published mysticore-common dependency would split MystiCore's packages across two jars.
+    localRuntime("com.starseekstudios.mysticore:mysticore-neoforge-${minecraft_version}:${mysticore_version}") {
+        transitive = false
+    }
+}
+
+// Put common's classes and resources directly in the mod jar (see the note above)
+tasks.named('jar', Jar) {
+    from(project(':common').sourceSets.main.output)
+}
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
+    configurations.named("$variant") {
+        attributes {
+            attribute(loaderAttribute, 'neoforge')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName, it.getTaskName(null, 'jarJar')].each { variant->
+        configurations.named("$variant") {
+            attributes {
+                attribute(loaderAttribute, 'neoforge')
+            }
+        }
+    }
+}

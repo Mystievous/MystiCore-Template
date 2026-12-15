@@ -1,0 +1,11 @@
+package {{ group }};
+
+import org.bukkit.plugin.java.JavaPlugin;
+
+@SuppressWarnings("unused")
+public class {{ class_name }}Paper extends JavaPlugin {
+    @Override
+    public void onEnable() {
+        {{ class_name }}Common.init();
+    }
+}

@@ -1,0 +1,19 @@
+plugins {
+    id 'multiloader-common'
+    // Pure Java library: no Minecraft or loader code. Use the MystiCore API instead.
+}
+
+dependencies {
+    // MystiCore API, provided at runtime by the MystiCore mod/plugin
+    compileOnly "com.starseekstudios.mysticore:mysticore-common-${minecraft_version}:${mysticore_version}"
+
+    // Provided by all platforms at runtime
+    compileOnly 'org.slf4j:slf4j-api:2.0.16'
+    compileOnly "net.kyori:adventure-api:${adventure_version}"
+    compileOnly "com.mojang:brigadier:${brigadier_version}"
+
+    // Libraries that no platform provides go here as `implementation`. Paper's shadow jar bundles them
+    // automatically, but Fabric and NeoForge do not. Also add each one, plus every library it depends on
+    // (see ./gradlew :common:dependencies), to `include` in fabric/build.gradle and `jarJar` in
+    // neoforge/build.gradle. Neither of those bundles dependencies of dependencies.
+}

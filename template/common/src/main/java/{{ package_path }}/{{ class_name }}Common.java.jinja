@@ -1,0 +1,18 @@
+package {{ group }};
+
+import com.starseekstudios.mysticore.command.CommandRegistry;
+import {{ group }}.command.ExampleCommand;
+
+/**
+ * Platform-independent initialization, called by each platform's entrypoint.
+ */
+public class {{ class_name }}Common {
+    public static void init() {
+        Constants.LOG.info("{{ mod_name }} initializing!");
+
+        // MystiCore registers these on every platform when the server registers its commands.
+        CommandRegistry.registerCommands(
+                new ExampleCommand()
+        );
+    }
+}

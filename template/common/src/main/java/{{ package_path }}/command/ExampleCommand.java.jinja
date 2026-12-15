@@ -1,0 +1,29 @@
+package {{ group }}.command;
+
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.starseekstudios.mysticore.command.SimpleCommand;
+import com.starseekstudios.mysticore.platform.Services;
+import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
+import com.starseekstudios.mysticore.text.TextUtil;
+
+/**
+ * An example command, written once with Brigadier and registered on every platform by MystiCore.
+ */
+public class ExampleCommand implements SimpleCommand {
+    @Override
+    public <S> LiteralArgumentBuilder<S> create() {
+        return LiteralArgumentBuilder.<S>literal("{{ mod_id }}")
+                .requires(Services.PLAYER::isCommandFromPlayer)
+                .executes(ctx -> {
+                    PlayerWrapper player = PlayerWrapper.fromCommandSource(ctx.getSource());
+                    player.toAudience().sendMessage(TextUtil.formatText("Hello from {{ mod_name }}!"));
+                    return Command.SINGLE_SUCCESS;
+                });
+    }
+
+    @Override
+    public String description() {
+        return "Says hello from {{ mod_name }}.";
+    }
+}
