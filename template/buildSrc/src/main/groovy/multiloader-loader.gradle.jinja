@@ -1,8 +1,5 @@
 plugins {
     id 'multiloader-common'
-{%- if use_vanilla %}
-    id 'eclipse'
-{%- endif %}
 }
 {% if use_vanilla %}
 configurations {
@@ -42,12 +39,6 @@ dependencies {
 {%- endif %}
 }
 {%- if use_vanilla %}
-
-// Add minecraft-common to the Eclipse classpath, so Eclipse-based editors (jdtls in nvim, VS Code) resolve its
-// classes from the loader projects.
-eclipse.classpath.file.whenMerged {
-    entries += new org.gradle.plugins.ide.eclipse.model.ProjectDependency('/minecraft-common')
-}
 
 tasks.named('compileJava', JavaCompile) {
     dependsOn(configurations.mcCommonJava)
