@@ -25,8 +25,25 @@ MystiCore's `CommandRegistry`.
 ### Requirements
 
 - Java 21
-- MystiCore published to your local Maven repository. In the MystiCore repo, run `./gradlew publishToMavenLocal`. Run
-  it again whenever MystiCore changes.
+- A local checkout of [MystiCore](https://github.com/Mystievous/MystiCore-MultiLoader), on the branch for this
+  project's Minecraft version (see below).
+
+### Getting MystiCore
+
+MystiCore is not on Maven Central yet, so Gradle builds it from a local checkout. Tell Gradle where the checkout is
+by adding a line to `~/.gradle/gradle.properties` (your user-wide Gradle settings, not this project's):
+
+```
+mysticore.path.1.21.11=/path/to/MystiCore
+```
+
+The property name ends in the Minecraft version, so different checkouts (or worktrees) can serve projects on different
+versions. With it set, Gradle includes MystiCore as a [composite build](https://docs.gradle.org/current/userguide/composite_builds.html):
+it builds MystiCore from source and uses it in place of the published jars. Changes to MystiCore show up in this
+project's next build or dev run, with no publishing step. IDEs that import Gradle projects show both projects together.
+
+Without the property, MystiCore is resolved from your local Maven repository instead. To use that, run
+`./gradlew publishToMavenLocal` in the MystiCore repo, and again whenever MystiCore changes.
 
 ### Building
 
@@ -35,6 +52,25 @@ MystiCore's `CommandRegistry`.
 ```
 
 Each platform's jar is written to that module's `build/libs` folder. MystiCore is not bundled: install it separately.
+
+### Formatting
+
+Java code is formatted with the Eclipse formatter, configured in `config/eclipse-formatter.xml`. Line breaks you add
+by hand are kept.
+
+```
+./gradlew spotlessApply   # format
+./gradlew spotlessCheck   # check only, as CI does
+```
+
+Editors can use the same profile: jdtls through `java.format.settings.url`, and IntelliJ through the "Adapter for
+Eclipse Code Formatter" plugin.
+
+### Continuous Integration
+
+`.github/workflows/build.yml` builds every push and checks formatting, then uploads the loader jars as a workflow
+artifact. Pushing a tag starting with `v` (for example `v0.1.0`) also creates a GitHub release with the jars attached.
+Until MystiCore is on Maven Central, the workflow checks out MystiCore's matching branch and builds against it.
 
 ### Running
 

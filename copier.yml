@@ -6,8 +6,9 @@ _message_after_copy: |
   Project "{{ mod_name }}" created.
 
   Next steps:
-    1. Publish MystiCore to your local Maven repository. In the MystiCore repo run:
-         ./gradlew publishToMavenLocal
+    1. Point Gradle at your MystiCore checkout. Add this line to ~/.gradle/gradle.properties:
+         mysticore.path.<minecraft version>=/path/to/MystiCore
+       See "Getting MystiCore" in README.md for details.
     2. In this project, create a git repository and commit, so `copier update` can work later:
          git init && git add -A && git commit -m "Generate from MystiCore template"
     3. Build:

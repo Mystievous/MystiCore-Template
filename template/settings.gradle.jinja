@@ -36,3 +36,23 @@ plugins {
 // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
 rootProject.name = '{{ class_name }}'
 include('common', {% if use_vanilla %}'minecraft-common', {% endif %}'fabric', 'neoforge', 'paper')
+
+// Develop against a local MystiCore checkout: set mysticore.path.<minecraft_version> to its folder, for example
+// in ~/.gradle/gradle.properties:
+//   mysticore.path.1.21.11=/path/to/MystiCore-1.21.11
+// Gradle then builds MystiCore from that checkout in place of the published version (a composite build, see
+// https://docs.gradle.org/current/userguide/composite_builds.html). Unset, MystiCore is resolved from the repositories.
+def mc = providers.gradleProperty('minecraft_version').get()
+def mysticorePath = providers.gradleProperty("mysticore.path.${mc}").orNull
+if (mysticorePath) {
+    includeBuild(mysticorePath) {
+        dependencySubstitution {
+            ['common', 'minecraft-common', 'fabric', 'neoforge', 'paper'].each { name ->
+                // Published name, used by this project's dependencies
+                substitute module("com.starseekstudios.mysticore:mysticore-${name}-${mc}") using project(":${name}")
+                // Project name, used inside MystiCore (Loom resolves those as modules when remapping)
+                substitute module("com.starseekstudios.mysticore:${name}") using project(":${name}")
+            }
+        }
+    }
+}

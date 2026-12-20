@@ -22,8 +22,9 @@ Copier asks for:
 | `license`     | License identifier in the metadata.                                      |
 | `use_vanilla` | Adds a `minecraft-common` module for vanilla code (Fabric and NeoForge). |
 
-Generated projects resolve MystiCore from `mavenLocal`. Publish it first by running `./gradlew publishToMavenLocal` in
-the MystiCore repo.
+Generated projects build MystiCore from a local checkout, set per Minecraft version with the
+`mysticore.path.<minecraft_version>` Gradle property (for example in `~/.gradle/gradle.properties`). Without it, they
+fall back to MystiCore published to `mavenLocal`. See the generated README for details.
 
 ## Layout
 
@@ -57,10 +58,10 @@ moving between versions only brings in those changes.
 
 ### Porting the template to a new Minecraft version
 
-1. Port MystiCore first and publish it to `mavenLocal`.
+1. Port MystiCore first, and set `mysticore.path.<new-version>` to its checkout in `~/.gradle/gradle.properties`.
 2. Create the new branch from the newest existing branch: `git checkout -b <new-version> <newest-version>`.
 3. Update the version numbers in `template/gradle.properties.jinja`, the plugin versions in `template/build.gradle`, and
-   the `--vcs-ref` examples in both READMEs.
+   the `--vcs-ref` and `mysticore.path` examples in both READMEs.
 4. Generate a project with each `use_vanilla` choice and build it, as described below.
 
 ## Testing Changes
@@ -71,6 +72,6 @@ Generate both variants into a scratch folder and build them. Copier reads commit
 ```
 copier copy --trust --defaults --vcs-ref HEAD -d mod_name="Test Mod" . /tmp/test-mod
 copier copy --trust --defaults --vcs-ref HEAD -d mod_name="Test Mod" -d use_vanilla=true . /tmp/test-mod-vanilla
-(cd /tmp/test-mod && ./gradlew build)
-(cd /tmp/test-mod-vanilla && ./gradlew build)
+(cd /tmp/test-mod && ./gradlew build spotlessCheck)
+(cd /tmp/test-mod-vanilla && ./gradlew build spotlessCheck)
 ```

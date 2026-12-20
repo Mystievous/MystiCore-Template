@@ -13,7 +13,9 @@ java {
 
 repositories {
     mavenCentral()
-    // MystiCore, published locally with `./gradlew publishToMavenLocal` in the MystiCore repo
+    // MystiCore, published locally with `./gradlew publishToMavenLocal` in the MystiCore repo.
+    // Not needed when building against a local checkout (see settings.gradle). Replaced by Maven Central once
+    // MystiCore is published there.
     exclusiveContent {
         forRepository { mavenLocal() }
         filter { includeGroup('com.starseekstudios.mysticore') }

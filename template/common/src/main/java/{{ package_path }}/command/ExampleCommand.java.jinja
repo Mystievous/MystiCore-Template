@@ -2,24 +2,46 @@ package {{ group }}.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.starseekstudios.mysticore.command.CommandArgs;
 import com.starseekstudios.mysticore.command.SimpleCommand;
 import com.starseekstudios.mysticore.platform.Services;
 import com.starseekstudios.mysticore.platform.util.PlayerWrapper;
 import com.starseekstudios.mysticore.text.TextUtil;
+import net.kyori.adventure.audience.Audience;
 
 /**
  * An example command, written once with Brigadier and registered on every platform by MystiCore.
+ *
+ * <ul>
+ * <li>{@code /{{ mod_id }}}: says hello to the player who ran it.</li>
+ * <li>{@code /{{ mod_id }} greet <player>}: sends a greeting to another player. Works from the console too.</li>
+ * </ul>
  */
 public class ExampleCommand implements SimpleCommand {
     @Override
     public <S> LiteralArgumentBuilder<S> create() {
         return LiteralArgumentBuilder.<S>literal("{{ mod_id }}")
-                .requires(Services.PLAYER::isCommandFromPlayer)
                 .executes(ctx -> {
-                    PlayerWrapper player = PlayerWrapper.fromCommandSource(ctx.getSource());
+                    // Fails with "a player is required" when run from the console
+                    PlayerWrapper player = PlayerWrapper.requireFromCommandSource(ctx.getSource());
                     player.toAudience().sendMessage(TextUtil.formatText("Hello from {{ mod_name }}!"));
                     return Command.SINGLE_SUCCESS;
-                });
+                })
+                .then(greet());
+    }
+
+    private static <S> LiteralArgumentBuilder<S> greet() {
+        // Services.COMMAND_ARGS gives each platform's own argument types, so players get the usual
+        // tab completion and selectors (@p, @a, ...).
+        return LiteralArgumentBuilder.<S>literal("greet")
+                .then(CommandArgs.<S>argument("player", Services.COMMAND_ARGS.player()).executes(ctx -> {
+                    Audience sender = Services.AUDIENCE.fromCommandSource(ctx.getSource());
+                    PlayerWrapper target = Services.COMMAND_ARGS.getPlayer(ctx, "player");
+
+                    target.toAudience().sendMessage(TextUtil.formatText("Someone says hello!"));
+                    sender.sendMessage(TextUtil.formatText("Said hello to " + target.getNameString() + "."));
+                    return Command.SINGLE_SUCCESS;
+                }));
     }
 
     @Override

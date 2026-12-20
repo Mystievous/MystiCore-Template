@@ -12,11 +12,15 @@ repositories {
 }
 
 configurations {
-    // The MystiCore plugin jar, loaded into the dev server by runServer
+    // The MystiCore plugin jar, loaded into dev server in runServer
     mysticorePlugin {
         canBeResolved = true
         canBeConsumed = false
         transitive = false
+        // The shaded plugin jar, MystiCore libraries bundled
+        attributes {
+            attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.SHADOWED))
+        }
     }
 }
 
@@ -41,4 +45,6 @@ tasks.named('build') {
 tasks.named('runServer') {
     minecraftVersion(minecraft_version)
     pluginJars.from(configurations.mysticorePlugin)
+    // Paper has no development mode, so this enables MystiCore's test commands and items
+    systemProperty('mysticore.dev', 'true')
 }
