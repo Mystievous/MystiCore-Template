@@ -11,16 +11,16 @@ copier copy --vcs-ref 1.21.11 /path/to/MystiCore-Template MyProject
 
 Copier asks for:
 
-| Question      | Used for                                                                 |
-| ------------- | ------------------------------------------------------------------------ |
-| `mod_name`    | Display name.                                                            |
-| `mod_id`      | Mod ID, in mod metadata and `Constants.MOD_ID`.                          |
-| `class_name`  | Prefix for the entrypoint classes (`<Name>Common`, `<Name>Fabric`, ...). |
-| `group`       | Maven group and Java package.                                            |
-| `mod_author`  | Author in the mod and plugin metadata.                                   |
-| `description` | Description in the metadata and README.                                  |
-| `license`     | License identifier in the metadata.                                      |
-| `use_vanilla` | Adds a `minecraft-common` module for vanilla code (Fabric and NeoForge). |
+| Question      | Used for                                                                              |
+| ------------- | ------------------------------------------------------------------------------------- |
+| `mod_name`    | Display name.                                                                         |
+| `mod_id`      | Mod ID, in mod metadata and `Constants.MOD_ID`.                                       |
+| `class_name`  | Prefix for the entrypoint classes (`<Name>Common`, `<Name>Fabric`, ...).              |
+| `group`       | Maven group and Java package.                                                         |
+| `mod_author`  | Author in the mod and plugin metadata.                                                |
+| `description` | Description in the metadata and README.                                               |
+| `license`     | `MPL-2.0` (default), `MIT` or `All-Rights-Reserved`: the `LICENSE` file and metadata. |
+| `use_vanilla` | Adds a `minecraft-common` module for vanilla code (Fabric and NeoForge).              |
 
 Generated projects build MystiCore from a local checkout, set per Minecraft version with the
 `mysticore.path.<minecraft_version>` Gradle property (for example in `~/.gradle/gradle.properties`). Without it, they
@@ -29,6 +29,8 @@ fall back to MystiCore published to `mavenLocal`. See the generated README for d
 ## Layout
 
 - `copier.yml`: the questions and Copier settings.
+- `licenses/`: the license texts. `template/LICENSE.jinja` includes the one matching the `license` answer. They sit
+  outside `template/`, so they are not copied into projects themselves.
 - `template/`: the generated project. Files ending in `.jinja` are rendered, and the suffix is removed. All other files
   are copied unchanged. Folder and file names can contain Jinja, for example `{{ package_path }}` for the Java package
   folders, and `{% if use_vanilla %}minecraft-common{% endif %}` for the optional module.
@@ -75,3 +77,8 @@ copier copy --trust --defaults --vcs-ref HEAD -d mod_name="Test Mod" -d use_vani
 (cd /tmp/test-mod && ./gradlew build spotlessCheck)
 (cd /tmp/test-mod-vanilla && ./gradlew build spotlessCheck)
 ```
+
+## License
+
+The template itself is licensed under [MIT No Attribution](LICENSE): generated projects can use any license, with no
+notice to keep. Each project's own license is chosen with the `license` question.
