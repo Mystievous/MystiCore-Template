@@ -66,6 +66,15 @@ by hand are kept.
 Editors can use the same profile: jdtls through `java.format.settings.url`, and IntelliJ through the "Adapter for
 Eclipse Code Formatter" plugin.
 
+### Resource Pack
+
+Textures, models, and other client assets go in `resourcepack/assets/{{ mod_id }}/`. The build zips the folder into the
+mod jar, and MystiCore serves it to players when they join, if that setting is enabled. This makes it so Vanilla clients
+get the assets too. Packs with no assets included are not sent to players.
+
+Serving requires MystiCore's `resource-packs.yml` config file to have `enabled`, `port`, and `publicUrl` all set, and the
+port on the url to be accessible to players.
+
 ### Continuous Integration
 
 `.github/workflows/build.yml` builds every push and checks formatting, then uploads the loader jars as a workflow

@@ -1,6 +1,6 @@
 package {{ group }};
 {# Imports must be sorted for spotlessCheck, and where the group sorts depends on the answer -#}
-{%- set imports = [group ~ '.command.ExampleCommand', 'com.starseekstudios.mysticore.command.CommandRegistry'] %}
+{%- set imports = [group ~ '.command.ExampleCommand', 'com.starseekstudios.mysticore.command.CommandRegistry', 'com.starseekstudios.mysticore.resourcepack.ResourcePacks'] %}
 {%- for name in imports | sort %}
 import {{ name }};
 {%- endfor %}
@@ -11,6 +11,9 @@ import {{ name }};
 public class {{ class_name }}Common {
     public static void init() {
         Constants.LOG.info("{{ mod_name }} initializing!");
+
+        // Served to players by MystiCore when it has assets (in "resourcepack/").
+        ResourcePacks.register(Constants.MOD_ID, {{ class_name }}Common.class, Constants.MOD_ID + "-resourcepack.zip");
 
         // MystiCore registers these on every platform when the server registers its commands.
         CommandRegistry.registerCommands(
