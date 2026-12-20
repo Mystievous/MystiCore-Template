@@ -1,6 +1,19 @@
 plugins {
     id 'java-library'
+    id 'eclipse'
 }
+
+// Gradle's Eclipse model (used by jdtls in nvim and VS Code) leaves out compileOnly dependencies on other projects,
+// which includes MystiCore when it is built from a local checkout (see settings.gradle), and minecraft-common.
+// Adding a configuration that holds the compileOnly dependencies brings them back. Command-line builds are unaffected.
+configurations {
+    eclipseCompileOnly {
+        canBeResolved = true
+        canBeConsumed = false
+        extendsFrom configurations.compileOnly
+    }
+}
+eclipse.classpath.plusConfigurations += [configurations.eclipseCompileOnly]
 
 base {
     archivesName = "${mod_id}-${project.name}-${minecraft_version}"
