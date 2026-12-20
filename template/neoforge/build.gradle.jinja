@@ -12,10 +12,6 @@ neoForge {
         accessTransformers.from(at.absolutePath)
     }
 {%- endif %}
-    parchment {
-        minecraftVersion = parchment_minecraft
-        mappingsVersion = parchment_version
-    }
     runs {
         configureEach {
             ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric

@@ -58,7 +58,7 @@ use_vanilla:
   type: bool
   help: >-
     Include a minecraft-common module for code that uses vanilla Minecraft directly (Fabric and NeoForge only),
-    with Parchment mappings, an access transformer and an access widener?
+    with an access transformer and an access widener?
   default: false
 
 # Computed, never asked or stored

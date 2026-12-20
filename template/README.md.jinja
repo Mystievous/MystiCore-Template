@@ -11,7 +11,7 @@ Paper. MystiCore must be installed on the server alongside this mod or plugin.
 |--------------------|---------|
 | `common`           | Platform-independent code, using just the MystiCore API. Plain Java with no access to specific Minecraft or loader code. |
 {%- if use_vanilla %}
-| `minecraft-common` | Vanilla Minecraft code shared by Fabric and NeoForge, compiled with Parchment mappings. Holds the access transformer and access widener, which must be kept in sync. |
+| `minecraft-common` | Vanilla Minecraft code shared by Fabric and NeoForge. Holds the access transformer and access widener, which must be kept in sync. |
 {%- endif %}
 | `fabric`           | The Fabric entrypoint. |
 | `neoforge`         | The NeoForge entrypoint. |
@@ -24,7 +24,7 @@ MystiCore's `CommandRegistry`.
 
 ### Requirements
 
-- Java 21
+- Java 25
 - A local checkout of [MystiCore](https://github.com/Mystievous/MystiCore-MultiLoader), on the branch for this
   project's Minecraft version (see below).
 
@@ -34,7 +34,7 @@ MystiCore is not on Maven Central yet, so Gradle builds it from a local checkout
 by adding a line to `~/.gradle/gradle.properties` (your user-wide Gradle settings, not this project's):
 
 ```
-mysticore.path.1.21.11=/path/to/MystiCore
+mysticore.path.26.4=/path/to/MystiCore
 ```
 
 The property name ends in the Minecraft version, so different checkouts (or worktrees) can serve projects on different
@@ -91,7 +91,7 @@ The template has one branch per Minecraft version. Commit or stash your changes 
 
 ```
 # Pick up template changes for the same Minecraft version
-copier update --vcs-ref 1.21.11
+copier update --vcs-ref 26.4
 
 # Move to another Minecraft version
 copier update --vcs-ref <new-version>

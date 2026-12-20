@@ -1,15 +1,11 @@
 plugins {
     id 'multiloader-loader'
-    id 'fabric-loom'
+    id 'net.fabricmc.fabric-loom'
 }
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
-    }
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 
     // Bundle common JAR into mod
     include project(':common')
@@ -17,7 +13,7 @@ dependencies {
     // MystiCore in dev runs only. Players install MystiCore separately.
     // Transitive on purpose: Fabric Loader does not load a mod's nested jars in dev, so MystiCore's libraries
     // must come from its published dependencies instead.
-    modLocalRuntime "com.starseekstudios.mysticore:mysticore-fabric-${minecraft_version}:${mysticore_version}"
+    localRuntime "com.starseekstudios.mysticore:mysticore-fabric-${minecraft_version}:${mysticore_version}"
 }
 
 loom {
@@ -45,7 +41,7 @@ loom {
 
 // Implement mcgradleconventions loader attribute
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
-['apiElements', 'runtimeElements', 'sourcesElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+['apiElements', 'runtimeElements', 'sourcesElements', 'includeInternal'].each { variant ->
     configurations.named("$variant") {
         attributes {
             attribute(loaderAttribute, 'fabric')
@@ -58,13 +54,6 @@ sourceSets.configureEach {
             attributes {
                 attribute(loaderAttribute, 'fabric')
             }
-        }
-    }
-}
-loom.remapConfigurations.configureEach {
-    configurations.named(it.name) {
-        attributes {
-            attribute(loaderAttribute, 'fabric')
         }
     }
 }
