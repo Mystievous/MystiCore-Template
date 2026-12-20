@@ -51,8 +51,14 @@ description:
 
 license:
   type: str
-  help: License identifier, shown in the mod metadata
-  default: MIT
+  help: >-
+    License, written to LICENSE and shown in the mod metadata. MPL-2.0: anyone can use it, but changes to these
+    files must be shared. MIT: anyone can use it for anything. All-Rights-Reserved: no reuse (private projects).
+  choices:
+    - MPL-2.0
+    - MIT
+    - All-Rights-Reserved
+  default: MPL-2.0
 
 use_vanilla:
   type: bool

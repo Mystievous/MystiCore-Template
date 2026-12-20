@@ -1,7 +1,9 @@
 package {{ group }};
-
-import com.starseekstudios.mysticore.command.CommandRegistry;
-import {{ group }}.command.ExampleCommand;
+{# Imports must be sorted for spotlessCheck, and where the group sorts depends on the answer -#}
+{%- set imports = [group ~ '.command.ExampleCommand', 'com.starseekstudios.mysticore.command.CommandRegistry'] %}
+{%- for name in imports | sort %}
+import {{ name }};
+{%- endfor %}
 
 /**
  * Platform-independent initialization, called by each platform's entrypoint.
