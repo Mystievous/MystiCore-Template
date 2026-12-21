@@ -53,6 +53,14 @@ dependencies {
     }
 }
 
+// The datapack's data/ folder. Fabric and NeoForge both load it from the mod jar like a built-in datapack
+processResources {
+    from(rootProject.file('datapack')) {
+        include 'data/**'
+        exclude '**/.gitkeep'
+    }
+}
+
 // Put common's classes and resources directly in the mod jar (see the note above)
 tasks.named('jar', Jar) {
     from(project(':common').sourceSets.main.output)

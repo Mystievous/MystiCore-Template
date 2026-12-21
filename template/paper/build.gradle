@@ -33,6 +33,14 @@ dependencies {
     mysticorePlugin "com.starseekstudios.mysticore:mysticore-paper-${minecraft_version}:${mysticore_version}"
 }
 
+// The datapack, grabbed from the jar by the plugin's bootstrapper
+processResources {
+    from(rootProject.file('datapack')) {
+        into 'datapack'
+        exclude '**/.gitkeep'
+    }
+}
+
 shadowJar {
     configurations = [project.configurations.runtimeClasspath]
     archiveClassifier.set('')
