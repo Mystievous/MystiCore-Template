@@ -17,3 +17,20 @@ dependencies {
     // (see ./gradlew :common:dependencies), to `include` in fabric/build.gradle and `jarJar` in
     // neoforge/build.gradle. Neither of those bundles dependencies of dependencies.
 }
+
+// The resource pack (../resourcepack) gets zipped into this jar so MystiCore can serve it to players
+def resourcePackZip = tasks.register('resourcePackZip', Zip) {
+    from(rootProject.file('resourcepack')) {
+        exclude '**/.gitkeep'
+    }
+    archiveFileName = "${mod_id}-resourcepack.zip"
+    destinationDirectory = layout.buildDirectory.dir('resourcepack')
+    // Stable zip generation so the hash only changes when the pack does,
+    // so players don't re-download unnecessarily
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+processResources {
+    from(resourcePackZip)
+}
